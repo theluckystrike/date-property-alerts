@@ -4,7 +4,7 @@ Get a notice when a note's date property comes due. Add an Alerts view to a base
 
 <img src="https://raw.githubusercontent.com/theluckystrike/date-property-alerts/HEAD/docs/alerts.png" alt="Filtered note dates in the Alerts view" width="720">
 
-Free includes all alert sources, due notices, opening notes, dismissal, a 15-minute snooze, and saved delivery history. Pro adds one-hour, one-day and custom snooze durations: $15 one time or $5 a month. [See Pro](https://notemods.com/pro/go?p=date-property-alerts&s=readme) or [get the $15 one-time offer](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=666162&metadata_source=date-property-alerts).
+Free includes all alert sources, due notices, opening notes, dismissal, a 15-minute snooze, and saved delivery history. Pro adds one-hour, one-day and custom snooze durations: $29 once or $9 a month. [See Pro](https://notemods.com/pro/go?p=date-property-alerts&s=readme) or [get the $29 once offer](https://github.com/sponsors/theluckystrike/sponsorships?tier_id=690565&metadata_source=date-property-alerts).
 
 Keep an Alerts view or embed open while Obsidian runs. Notices appear inside the app on desktop and mobile. Closing the app, suspending it on a phone, closing the view, or switching that view to a table stops monitoring for that source. Use it for a working dashboard; it cannot deliver an alarm while your device sleeps.
 
