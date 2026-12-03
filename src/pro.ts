@@ -17,7 +17,7 @@ export const SPONSORS: SponsorsConfig = {
 
 export const PRO_UI = {
 	proSummary: 'Pro adds one-hour, one-day and custom snooze durations without changing note properties.',
-	priceText: 'Sponsor $5 a month, or $15 once. When you have paid $15 in total, Pro stays on.',
+	priceText: 'Sponsor $29 once or $9 a month. When you have paid $29 in total, Pro stays on.',
 };
 
 let manager: SponsorsManager | null = null;
