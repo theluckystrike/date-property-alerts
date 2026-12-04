@@ -32,7 +32,7 @@ export default class DatePropertyAlertsPlugin extends Plugin {
   });
  }
  private prune(): void {
-  pruneLedger(this.ledger, Date.now(), path => this.app.vault.getFileByPath(path) !== null);
+  pruneLedger(this.ledger, Date.now(), path => this.app.vault.getFileByPath(path.replace(/\\/g, '/')) !== null);
   this.persist();
  }
  persist(): void { this.app.saveLocalStorage(`${this.manifest.id}-deliveries`, this.ledger); }
@@ -51,7 +51,7 @@ export default class DatePropertyAlertsPlugin extends Plugin {
   };
   const fragment = createFragment(f => {
    f.createEl('strong', { text: 'Date alert due' });
-   f.createEl('p', { text: row.path.replace(/\.md$/, '') });
+   f.createEl('p', { text: row.path.replace(/\\/g, '/').replace(/\.md$/i, '') });
    const button = f.createEl('button', { text: 'Acknowledge and open' });
    // Keep the native notice from swallowing the button's click during pointer down.
    button.addEventListener('pointerdown', event => event.stopPropagation());
@@ -67,6 +67,7 @@ export default class DatePropertyAlertsPlugin extends Plugin {
   for (const view of [...this.views]) view.unload();
   this.views.clear();
   bindPro(null);
-  for (const key of this.notices.keys()) this.cancelNotice(key);
+  this.pro = null;
+  for (const key of [...this.notices.keys()]) this.cancelNotice(key);
  }
 }

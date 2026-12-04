@@ -26,13 +26,14 @@ export class AlertView extends BasesView {
   this.register(onProChange(() => this.tick()));
   this.registerInterval(window.setInterval(() => this.tick(), 30000));
  }
- onunload(): void { this.active = false; this.host.views.delete(this); this.root.empty(); }
+ onunload(): void { this.active = false; this.signature = ''; this.host.views.delete(this); this.root.empty(); }
  onDataUpdated(): void { this.tick(); }
  tick(): void {
   if (!this.active || !this.host.running || !this.data) return;
   const property = this.config.getAsPropertyId('alertProperty') ?? 'note.due';
   if (!property.startsWith('note.')) { this.root.empty(); this.signature = ''; this.root.createEl('p', { text: 'Select a note date property in the view options.' }); return; }
-  const hourValue = Number(this.config.get('alertHour') ?? 9);
+  const rawHour = this.config.get('alertHour');
+  const hourValue = rawHour === '' || rawHour === null || rawHour === undefined ? 9 : Number(rawHour);
   const hour = Number.isInteger(hourValue) && hourValue >= 0 && hourValue <= 23 ? hourValue : 9;
   const enabled = this.config.get('alertsEnabled') !== false;
   const { rows, invalid } = rowsFor(this.data.data.filter(e => e.file.extension === 'md').map(e => {
@@ -59,7 +60,7 @@ export class AlertView extends BasesView {
   const sleeping = (state?.snoozeUntil ?? 0) > now;
   const status = state?.delivered ? 'Delivered' : sleeping ? 'Snoozed' : row.due > now ? 'Upcoming' : 'Due';
   const card = this.root.createDiv({ cls: 'dpa-row' });
-  card.createEl('button', { text: row.path.replace(/\.md$/, ''), cls: 'dpa-open' }).addEventListener('click', () => { void this.app.workspace.openLinkText(row.path, '', true); });
+  card.createEl('button', { text: row.path.replace(/\.md$/i, ''), cls: 'dpa-open' }).addEventListener('click', () => { void this.app.workspace.openLinkText(row.path, '', true); });
   card.createDiv({ cls: 'dpa-date', text: `${new Date(row.due).toLocaleString()} · ${status}` });
   if (sleeping) card.createDiv({ text: `Until ${new Date(state!.snoozeUntil).toLocaleString()}` });
   if (row.due > now) return;

@@ -65,4 +65,46 @@ describe('review regressions', () => {
  it('rejects an explicit local time in a DST gap', () => { process.env.TZ='America/New_York'; expect(parseDue('2026-03-08T02:30')).toBeNull(); });
  it('accepts an explicit offset even during a local DST gap', () => { process.env.TZ='America/New_York'; expect(parseDue('2026-03-08T02:30:00.123-05:00')).toBe(Date.parse('2026-03-08T07:30:00.123Z')); });
  it.each(['.1','.12','.123'])('accepts fractional seconds %s', fraction => { expect(parseDue(`2026-10-21t09:00:00${fraction}z`)).toBe(Date.parse(`2026-10-21T09:00:00${fraction}Z`)); });
+ it('strips leading UTF-8 BOM and CRLF from date values without changing identity', () => {
+  expect(parseDue('\uFEFF2026-10-21T09:00:00Z\r\n')).toBe(Date.parse('2026-10-21T09:00:00Z'));
+  expect(row('\uFEFF2026-10-21T09:00:00Z\r\n').key).toBe(row().key);
+ });
+ it('normalizes Windows backslash paths and deduplicates against POSIX paths', () => {
+  const result = rowsFor([
+   { path: ' projects\\Review.md ', value: '2026-10-21T09:00:00Z' },
+   { path: 'projects/Review.md', value: '2026-10-21T09:00:00Z' },
+   { path: '   ', value: '2026-10-21T09:00:00Z' },
+  ], 'note.due');
+  expect(result.rows).toHaveLength(1);
+  expect(result.rows[0]!.path).toBe('projects/Review.md');
+  expect(result.invalid).toBe(0);
+ });
+ it('prunes malformed non-array JSON keys and keeps legacy backslash keys when POSIX path exists', () => {
+  const winKey = JSON.stringify(['projects\\Review.md', 'note.due', '2026-10-21T09:00:00Z']);
+  const ledger: Ledger = {
+   null: { delivered: true, snoozeUntil: 0, updatedAt: now },
+   '123': { delivered: true, snoozeUntil: 0, updatedAt: now },
+   [winKey]: { delivered: true, snoozeUntil: 0, updatedAt: now },
+  };
+  pruneLedger(ledger, now, p => p === 'projects/Review.md');
+  expect(Object.keys(ledger)).toEqual([winKey]);
+ });
+ it('guards nullish and NaN inputs across scheduling and ledger functions', () => {
+  const ledger: Ledger = {};
+  const r = row();
+  expect(rowsFor(null as never, 'note.due')).toEqual({ rows: [], invalid: 0 });
+  expect(observe([r], ledger, Number.NaN, now)).toBe(false);
+  expect(observe([r], ledger, now, Number.NaN)).toBe(false);
+  expect(ready(r, ledger, Number.NaN)).toBe(false);
+  expect(dueCount([r], ledger, Number.NaN)).toBe(0);
+  expect(claim([r], ledger, Number.NaN)).toEqual([]);
+  dismiss(r, ledger, Number.NaN);
+  expect(ledger).toEqual({});
+  expect(snooze(r, ledger, Number.NaN, 15, false)).toBe(false);
+  expect(snooze(r, ledger, now, Number.NaN, true)).toBe(false);
+  expect(ledger).toEqual({});
+  const normalized = normalizeLedger({ '': { delivered: true, snoozeUntil: 0 }, k: { delivered: true, snoozeUntil: 0 } }, Number.NaN);
+  expect(normalized['']).toBeUndefined();
+  expect(Number.isFinite(normalized.k?.updatedAt)).toBe(true);
+ });
 });
